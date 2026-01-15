@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PHARMA MATRIX | LOGIN</title>
+    <style>
+        :root {
+            --matrix-color: #00ff88;
+            --dark-bg: #0a0a0b;
+            --card-bg: #161b22;
+            --text-main: #e6edf3;
+        }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: var(--dark-bg);
+            color: var(--text-main);
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        /* شاشة تسجيل الدخول */
+        #login-screen {
+            background: var(--card-bg);
+            padding: 40px;
+            border-radius: 15px;
+            border: 1px solid var(--matrix-color);
+            box-shadow: 0 0 20px rgba(0, 255, 136, 0.2);
+            text-align: center;
+            width: 90%;
+            max-width: 400px;
+            z-index: 2000;
+        }
+
+        .matrix-logo {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--matrix-color);
+            text-shadow: 0 0 10px var(--matrix-color);
+            margin-bottom: 20px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            background: #0d1117;
+            border: 1px solid #30363d;
+            color: white;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+
+        button.login-btn {
+            background: var(--matrix-color);
+            color: black;
+            border: none;
+            padding: 12px;
+            width: 100%;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 6px;
+            margin-top: 10px;
+        }
+
+        /* واجهة النظام (تكون مخفية في البداية) */
+        #main-system { display: none; width: 100%; min-height: 100vh; flex-direction: column; }
+
+        nav {
+            background: var(--card-bg);
+            display: flex;
+            justify-content: space-around;
+            padding: 15px;
+            border-bottom: 2px solid var(--matrix-color);
+            position: sticky; top: 0; width: 100%;
+        }
+
+        .container { padding: 20px; max-width: 1100px; margin: auto; width: 100%; }
+        .tab-content { display: none; }
+        .active-content { display: block; }
+        .card { background: var(--card-bg); padding: 20px; border-radius: 12px; margin-bottom: 20px; border: 1px solid #30363d; }
+        
+        .logout-btn { background: #ff4444; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-size: 12px; }
+    </style>
+</head>
+<body>
+
+    <div id="login-screen">
+        <div class="matrix-logo">𝙈𝘼𝙏𝙍𝙄𝙓</div>
+        <p>نظام إدارة الصيدلية الذكي</p>
+        <input type="text" id="username" placeholder="اسم المستخدم">
+        <input type="password" id="password" placeholder="كلمة المرور">
+        <button class="login-btn" onclick="attemptLogin()">دخول النظام</button>
+        <p id="login-msg" style="color: #ff4444; font-size: 13px; margin-top: 10px;"></p>
+    </div>
+
+    <div id="main-system">
+        <nav>
+            <div style="color: var(--matrix-color); font-weight: bold;">𝙈𝘼𝙏𝙍𝙄𝙓</div>
+            <button onclick="showTab('admin')">👤 الأدمن</button>
+            <button onclick="showTab('pos')">💳 البيع</button>
+            <button onclick="showTab('payments')">💰 المالية</button>
+            <button class="logout-btn" onclick="logout()">خروج</button>
+        </nav>
+
+        <div class="container">
+            <div id="admin" class="tab-content active-content">
+                <div class="card">
+                    <h2 style="color: var(--matrix-color);">مرحباً بك يا أدمن 𝙈𝘼𝙏𝙍𝙄𝙓</h2>
+                    <p>إجمالي الأرباح: <span id="totalProfit">0.00</span> ج.م</p>
+                </div>
+            </div>
+
+            <div id="pos" class="tab-content">
+                <div class="card">
+                    <h3>تسجيل مبيعات</h3>
+                    <input type="text" id="saleName" placeholder="الصنف">
+                    <input type="number" id="salePrice" placeholder="السعر">
+                    <button class="login-btn" onclick="processSale()">إضافة</button>
+                </div>
+            </div>
+
+            <div id="payments" class="tab-content">
+                <div class="card">
+                    <h3>المدفوعات المعلقة</h3>
+                    <div id="pendingList"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<script>
+    // بيانات الدخول الافتراضية
+    const ADMIN_USER = "matrix";
+    const ADMIN_PASS = "1234";
+
+    // التحقق من الجلسة عند فتح الصفحة
+    window.onload = function() {
+        if(localStorage.getItem('isLoggedIn') === 'true') {
+            showSystem();
+        }
+    }
+
+    function attemptLogin() {
+        const user = document.getElementById('username').value;
+        const pass = document.getElementById('password').value;
+        const msg = document.getElementById('login-msg');
+
+        if(user === ADMIN_USER && pass === ADMIN_PASS) {
+            localStorage.setItem('isLoggedIn', 'true');
+            showSystem();
+        } else {
+            msg.innerText = "⚠️ بيانات الدخول غير صحيحة!";
+        }
+    }
+
+    function showSystem() {
+        document.getElementById('login-screen').style.display = 'none';
+        document.getElementById('main-system').style.display = 'flex';
+        document.body.style.alignItems = 'flex-start';
+        updateUI();
+    }
+
+    function logout() {
+        localStorage.removeItem('isLoggedIn');
+        location.reload();
+    }
+
+    function showTab(id) {
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active-content'));
+        document.getElementById(id).classList.add('active-content');
+    }
+
+    // كود معالجة البيانات (نفس الكود السابق مع التخزين)
+    let data = JSON.parse(localStorage.getItem('matrix_data')) || { profit: 0, pendingLogs: [] };
+
+    function updateUI() {
+        document.getElementById('totalProfit').innerText = data.profit.toFixed(2);
+        renderPending();
+        localStorage.setItem('matrix_data', JSON.stringify(data));
+    }
+
+    function processSale() {
+        const name = document.getElementById('saleName').value;
+        const price = parseFloat(document.getElementById('salePrice').value);
+        if(!name || !price) return;
+
+        data.pendingLogs.push({ name, price, profit: price * 0.2 });
+        updateUI();
+        alert("تمت الإضافة للمعلقات");
+    }
+
+    function renderPending() {
+        const list = document.getElementById('pendingList');
+        list.innerHTML = data.pendingLogs.map((item, i) => `
+            <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
+                <span>${item.name} - ${item.price} ج.م</span>
+                <button onclick="confirmPay(${i})" style="background:var(--matrix-color); border:none; padding:5px; border-radius:5px; cursor:pointer;">استلام ✅</button>
+            </div>
+        `).join('');
+    }
+
+    function confirmPay(index) {
+        data.profit += data.pendingLogs[index].profit;
+        data.pendingLogs.splice(index, 1);
+        updateUI();
+    }
+</script>
+</body>
+</html>
